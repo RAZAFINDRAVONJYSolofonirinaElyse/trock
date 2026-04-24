@@ -40,13 +40,13 @@ export default async function ConversationPage({ params }: { params: Promise<{ i
       {/* Header */}
       <div className="flex items-center gap-3 pb-4 border-b mb-4">
         <Link href="/messages" className="text-gray-400 hover:text-gray-600 text-sm">← Retour</Link>
-        <div className="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-semibold text-sm">
+        <div className="w-9 h-9 rounded-xl bg-[#1b2d45] flex items-center justify-center text-white font-bold text-sm">
           {otherUser.name[0].toUpperCase()}
         </div>
         <div>
-          <p className="font-medium">{otherUser.name}</p>
+          <p className="font-semibold text-[#1b2d45]">{otherUser.name}</p>
           {conv.item && (
-            <Link href={`/items/${conv.item.id}`} className="text-xs text-indigo-600 hover:underline">
+            <Link href={`/items/${conv.item.id}`} className="text-xs text-[#f0a500] hover:underline font-medium">
               Re: {conv.item.title}
             </Link>
           )}

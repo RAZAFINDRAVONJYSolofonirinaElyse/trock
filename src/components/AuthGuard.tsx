@@ -21,7 +21,7 @@ export default function AuthGuard({ children }: AuthGuardProps) {
   if (status === 'loading') {
     return (
       <div className="min-h-[60vh] flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin" />
+        <div className="w-8 h-8 border-4 border-[#f0a500] border-t-transparent rounded-full animate-spin" />
       </div>
     )
   }
@@ -30,8 +30,3 @@ export default function AuthGuard({ children }: AuthGuardProps) {
 
   return <>{children}</>
 }
-
-// Utilisation dans une page :
-// export default function MyPage() {
-//   return <AuthGuard><PageContent /></AuthGuard>
-// }

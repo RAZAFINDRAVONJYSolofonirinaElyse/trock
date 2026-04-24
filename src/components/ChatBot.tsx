@@ -18,7 +18,7 @@ interface Props {
 }
 
 export default function ChatBox({ conversationId, initialMessages }: Props) {
-  const { data: session }   = useSession()
+  const { data: session }       = useSession()
   const [messages, setMessages] = useState<Message[]>(initialMessages)
   const [input, setInput]       = useState('')
   const [sending, setSending]   = useState(false)
@@ -27,14 +27,11 @@ export default function ChatBox({ conversationId, initialMessages }: Props) {
   const addIncomingMessage = (message: Message) => {
     setMessages(prev => {
       if (prev.some(m => m.id === message.id)) return prev
-
-      const replaced = prev.map(m => {
-        if (m.id.startsWith('temp-') && m.senderId === message.sender.id && m.body === message.body) {
-          return message
-        }
-        return m
-      })
-
+      const replaced = prev.map(m =>
+        m.id.startsWith('temp-') && m.senderId === message.sender.id && m.body === message.body
+          ? message
+          : m
+      )
       if (replaced.some(m => m.id === message.id)) return replaced
       return [...replaced, message]
     })
@@ -42,11 +39,8 @@ export default function ChatBox({ conversationId, initialMessages }: Props) {
   }
 
   useEffect(() => {
-    // Abonnement Pusher au channel de la conversation
     const channel = pusherClient.subscribe(`conversation-${conversationId}`)
-
     channel.bind('new-message', addIncomingMessage)
-
     return () => pusherClient.unsubscribe(`conversation-${conversationId}`)
   }, [conversationId])
 
@@ -54,7 +48,7 @@ export default function ChatBox({ conversationId, initialMessages }: Props) {
     bottomRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages])
 
-  const send = async (e: React.FormEvent) => {
+  const send = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (!input.trim() || sending || !session?.user) return
     setSending(true)
@@ -91,15 +85,18 @@ export default function ChatBox({ conversationId, initialMessages }: Props) {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-2">
+      <div className="flex-1 overflow-y-auto px-2 py-3 space-y-2">
         {messages.map(msg => {
           const isMe = msg.senderId === session?.user?.id
           return (
             <div key={msg.id} className={`flex ${isMe ? 'justify-end' : 'justify-start'}`}>
-              <div className={`max-w-xs px-4 py-2 rounded-2xl text-sm
-                ${isMe ? 'bg-indigo-600 text-white rounded-tr-sm' : 'bg-gray-100 text-gray-900 rounded-tl-sm'}`}>
+              <div className={`max-w-xs px-4 py-2.5 rounded-2xl text-sm shadow-sm
+                ${isMe
+                  ? 'bg-[#1b2d45] text-white rounded-tr-sm'
+                  : 'bg-gray-100 text-gray-800 rounded-tl-sm'}`}
+              >
                 {msg.body}
-                <p className={`text-xs mt-1 ${isMe ? 'text-indigo-200' : 'text-gray-400'}`}>
+                <p className={`text-[10px] mt-1.5 ${isMe ? 'text-white/50' : 'text-gray-400'}`}>
                   {new Date(msg.createdAt).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
                 </p>
               </div>
@@ -109,15 +106,18 @@ export default function ChatBox({ conversationId, initialMessages }: Props) {
         <div ref={bottomRef} />
       </div>
 
-      <form onSubmit={send} className="border-t px-4 py-3 flex gap-2">
+      <form onSubmit={send} className="border-t border-gray-100 px-4 py-3 flex gap-2">
         <input
           value={input}
           onChange={e => setInput(e.target.value)}
           placeholder="Votre message..."
-          className="flex-1 border rounded-xl px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-300"
+          className="flex-1 border border-gray-200 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-[#f0a500]/30 focus:border-[#f0a500] transition-all"
         />
-        <button type="submit" disabled={!input.trim() || sending}
-          className="bg-indigo-600 text-white px-5 py-2 rounded-xl text-sm font-medium hover:bg-indigo-700 disabled:opacity-40">
+        <button
+          type="submit"
+          disabled={!input.trim() || sending}
+          className="bg-[#f0a500] hover:bg-[#d4920a] text-white px-5 py-2.5 rounded-xl text-sm font-semibold disabled:opacity-40 transition-all duration-200 hover:shadow-md hover:shadow-[#f0a500]/30"
+        >
           Envoyer
         </button>
       </form>

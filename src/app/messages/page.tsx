@@ -5,19 +5,18 @@ import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 
 export default function MessagesPage() {
-  const router        = useRouter()
-  const searchParams  = useSearchParams()
-  const [convs, setConvs] = useState<any[]>([])
+  const router       = useRouter()
+  const searchParams = useSearchParams()
+  const [convs, setConvs]   = useState<any[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    // Démarrer une nouvelle conv si recipient_id dans l'URL
     const recipientId = searchParams.get('recipient_id')
     const itemId      = searchParams.get('item_id')
 
     const init = async () => {
       if (recipientId) {
-        const res = await fetch('/api/conversations', {
+        const res  = await fetch('/api/conversations', {
           method:  'POST',
           headers: { 'Content-Type': 'application/json' },
           body:    JSON.stringify({ recipientId, itemId }),
@@ -26,7 +25,6 @@ export default function MessagesPage() {
         router.replace(`/messages/${conv.id}`)
         return
       }
-
       const res = await fetch('/api/conversations')
       setConvs(await res.json())
       setLoading(false)
@@ -35,15 +33,23 @@ export default function MessagesPage() {
     init()
   }, [])
 
-  if (loading) return <div className="animate-pulse h-64 bg-gray-100 rounded-xl" />
+  if (loading) return (
+    <div className="space-y-3">
+      {[...Array(4)].map((_, i) => <div key={i} className="h-20 bg-gray-100 rounded-2xl animate-pulse" />)}
+    </div>
+  )
 
   return (
     <div>
-      <h1 className="text-2xl font-semibold mb-6">Messages</h1>
+      <div className="mb-6">
+        <h1 className="text-2xl font-bold text-[#1b2d45]">Messages</h1>
+        <p className="text-sm text-gray-400 mt-0.5">{convs.length} conversation{convs.length !== 1 ? 's' : ''}</p>
+      </div>
 
       {convs.length === 0 ? (
-        <div className="text-center py-20 border-2 border-dashed border-gray-200 rounded-xl">
-          <p className="text-gray-400 mb-2">Aucune conversation</p>
+        <div className="text-center py-20 border-2 border-dashed border-gray-200 rounded-2xl bg-gray-50">
+          <div className="text-4xl mb-3">💬</div>
+          <p className="text-gray-500 font-medium mb-1">Aucune conversation</p>
           <p className="text-sm text-gray-300">Contactez un vendeur depuis une annonce pour démarrer</p>
         </div>
       ) : (
@@ -52,14 +58,14 @@ export default function MessagesPage() {
             <Link
               key={conv.id}
               href={`/messages/${conv.id}`}
-              className="flex items-center gap-4 border rounded-xl p-4 hover:bg-gray-50 transition"
+              className="flex items-center gap-4 bg-white border border-gray-100 rounded-2xl p-4 hover:shadow-md hover:shadow-gray-100 hover:border-gray-200 transition-all duration-200 group"
             >
-              <div className="w-11 h-11 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-700 font-semibold shrink-0">
+              <div className="w-11 h-11 rounded-xl bg-[#1b2d45] flex items-center justify-center text-white font-bold text-sm shrink-0">
                 {conv.otherUser?.name?.[0]?.toUpperCase()}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center justify-between mb-0.5">
-                  <p className="font-medium text-gray-900 text-sm">{conv.otherUser?.name}</p>
+                  <p className="font-semibold text-[#1b2d45] text-sm">{conv.otherUser?.name}</p>
                   {conv.lastMessage && (
                     <p className="text-xs text-gray-400">
                       {new Date(conv.lastMessage.createdAt).toLocaleDateString('fr-FR')}
@@ -67,14 +73,14 @@ export default function MessagesPage() {
                   )}
                 </div>
                 {conv.item && (
-                  <p className="text-xs text-indigo-600 truncate mb-0.5">Re: {conv.item.title}</p>
+                  <p className="text-xs text-[#f0a500] truncate mb-0.5 font-medium">Re: {conv.item.title}</p>
                 )}
                 {conv.lastMessage && (
                   <p className="text-xs text-gray-400 truncate">{conv.lastMessage.body}</p>
                 )}
               </div>
               {conv.unreadCount > 0 && (
-                <span className="bg-indigo-600 text-white text-xs rounded-full w-5 h-5 flex items-center justify-center shrink-0">
+                <span className="bg-[#f0a500] text-white text-xs rounded-full w-5 h-5 flex items-center justify-center font-bold shrink-0">
                   {conv.unreadCount}
                 </span>
               )}
