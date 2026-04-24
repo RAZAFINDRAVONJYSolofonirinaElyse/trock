@@ -72,7 +72,7 @@ export default function Navbar() {
             <>
               <Link
                 href="/items/new"
-                className="bg-[#f0a500] hover:bg-[#d4920a] text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 hover:shadow-md hover:shadow-[#f0a500]/30"
+                className="bg-[#f0a500] hover:bg-[#d4920a] text-white px-4 py-2 rounded-md text-sm font-semibold transition-all duration-200 hover:shadow-md hover:shadow-[#f0a500]/30"
               >
                 + Publier
               </Link>
@@ -110,7 +110,7 @@ export default function Navbar() {
           ) : (
             <>
               <Link href="/login"    className="text-sm text-gray-600 hover:text-[#1b2d45] font-medium transition-colors px-3 py-2">Connexion</Link>
-              <Link href="/register" className="bg-[#f0a500] hover:bg-[#d4920a] text-white px-4 py-2 rounded-xl text-sm font-semibold transition-all duration-200 hover:shadow-md hover:shadow-[#f0a500]/30">
+              <Link href="/register" className="bg-[#f0a500] hover:bg-[#d4920a] text-white px-4 py-2 rounded-md text-sm font-semibold transition-all duration-200 hover:shadow-md hover:shadow-[#f0a500]/30">
                 S'inscrire
               </Link>
             </>
@@ -120,7 +120,7 @@ export default function Navbar() {
         {/* Burger mobile */}
         <button
           type="button"
-          className="md:hidden p-2 rounded-xl hover:bg-gray-50 transition-colors"
+          className="md:hidden p-2 rounded-md hover:bg-gray-50 transition-colors"
           onClick={() => setMenuOpen(o => !o)}
         >
           <div className={`w-5 h-0.5 bg-[#1b2d45] mb-1.5 transition-all duration-200 ${menuOpen ? 'rotate-45 translate-y-2' : ''}`} />

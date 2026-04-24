@@ -59,12 +59,12 @@ function CatalogueContent() {
         <input
           type="text"
           placeholder="Rechercher un article..."
-          className="border rounded-xl px-4 py-2.5 flex-1 min-w-52 focus:outline-none focus:ring-2 focus:ring-[#f0a500]/40 focus:border-[#f0a500]"
+          className="border border-gray-300 rounded-md px-4 py-2.5 flex-1 min-w-52 focus:outline-none focus:ring-2 focus:ring-[#f0a500]/40 focus:border-[#f0a500]"
           value={search}
           onChange={e => setSearch(e.target.value)}
         />
         <select
-          className="border rounded-xl px-3 py-2.5 text-sm"
+          className="border border-gray-300 rounded-md px-3 py-2.5 text-sm"
           value={type}
           onChange={e => setType(e.target.value)}
         >
@@ -73,7 +73,7 @@ function CatalogueContent() {
           <option value="request">Demandes seulement</option>
         </select>
         <select
-          className="border rounded-xl px-3 py-2.5 text-sm"
+          className="border border-gray-300 rounded-md px-3 py-2.5 text-sm"
           value={category}
           onChange={e => setCategory(e.target.value)}
         >
@@ -85,7 +85,7 @@ function CatalogueContent() {
       {loading ? (
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {[...Array(8)].map((_, i) => (
-            <div key={i} className="border rounded-xl h-64 bg-gray-100 animate-pulse" />
+            <div key={i} className="border border-gray-300 rounded-xl h-64 bg-gray-100 animate-pulse" />
           ))}
         </div>
       ) : items.length === 0 ? (

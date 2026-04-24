@@ -43,7 +43,7 @@ export default function MyItemsPage() {
         </div>
         <Link
           href="/items/new"
-          className="bg-[#f0a500] hover:bg-[#d4920a] text-white px-4 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 hover:shadow-md hover:shadow-[#f0a500]/30"
+          className="bg-[#f0a500] hover:bg-[#d4920a] text-white px-4 py-2.5 rounded-md text-sm font-semibold transition-all duration-200 hover:shadow-md hover:shadow-[#f0a500]/30"
         >
           + Publier
         </Link>
@@ -90,6 +90,12 @@ export default function MyItemsPage() {
                     className="text-xs border border-gray-200 text-gray-600 rounded-xl px-3 py-1.5 hover:bg-gray-50 font-medium transition-colors"
                   >
                     Voir
+                  </Link>
+                  <Link
+                    href={`/items/${item.id}/edit`}
+                    className="text-xs border border-[#1b2d45]/20 text-[#1b2d45] rounded-xl px-3 py-1.5 hover:bg-[#1b2d45]/5 font-medium transition-colors"
+                  >
+                    Modifier
                   </Link>
                   <button
                     type="button"
