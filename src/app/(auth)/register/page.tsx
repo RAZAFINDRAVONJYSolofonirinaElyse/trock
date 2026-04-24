@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
-import { signIn } from 'next-auth/react'
 import { Eye, EyeClosed, LockKeyhole, Mail, User } from 'lucide-react'
 import logo from '@/assets/logo_trok.png'
 
@@ -17,6 +16,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirm, setShowConfirm]   = useState(false)
   const [step, setStep]             = useState(1)
+  const [success, setSuccess]       = useState(false)
 
   const handleChange = (key: string) => (e: React.ChangeEvent<HTMLInputElement>) =>
     setForm(f => ({ ...f, [key]: e.target.value }))
@@ -48,8 +48,8 @@ export default function RegisterPage() {
       return
     }
 
-    await signIn('credentials', { email: form.email, password: form.password, redirect: false })
-    router.push('/catalogue')
+    setSuccess(true)
+    setTimeout(() => router.push('/login'), 2000)
   }
 
   const passwordStrength = () => {
@@ -127,6 +127,18 @@ export default function RegisterPage() {
 
         <div className="w-full max-w-sm bg-white rounded-2xl shadow-lg p-8">
 
+          {success ? (
+            <div className="py-8 text-center">
+              <div className="w-16 h-16 bg-emerald-50 rounded-full flex items-center justify-center mx-auto mb-4">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#10b981" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M20 6L9 17l-5-5"/>
+                </svg>
+              </div>
+              <h3 className="text-xl font-bold text-[#1b2d45] mb-2">Compte créé !</h3>
+              <p className="text-sm text-gray-400">Redirection vers la connexion…</p>
+            </div>
+          ) : (
+          <>
           <div className="mb-6 text-center">
             <h2 className="text-2xl font-bold text-[#1b2d45]">Créer un compte</h2>
             <p className="text-gray-400 text-sm mt-1">
@@ -305,6 +317,8 @@ export default function RegisterPage() {
               Se connecter
             </Link>
           </p>
+          </>
+          )}
         </div>
       </div>
     </div>

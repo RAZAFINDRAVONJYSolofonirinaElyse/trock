@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import AuthGuard from '@/components/AuthGuard'
 import ItemCard from '@/components/ItemCard'
 
-const CATEGORIES = ['Tous', 'Musique', 'Sport', 'Électronique', 'Vêtements', 'Maison', 'Photo', 'Livres', 'Autre']
+const CATEGORIES = ['Tous les catégories', 'Musique', 'Sport', 'Électronique', 'Vêtements', 'Maison', 'Photo', 'Livres', 'Autre']
 
 interface Item {
   id: string
@@ -50,7 +50,7 @@ function CatalogueContent() {
     <div>
       {/* Hero */}
       <div className="text-center py-10 mb-6">
-        <h1 className="text-4xl font-bold text-gray-900 mb-3">Échangez, ne jetez plus</h1>
+        <h1 className="text-4xl font-bold text-[#f0a500] mb-3">Échangez facilement</h1>
         <p className="text-gray-500 text-lg">Proposez ce que vous avez, obtenez ce que vous voulez</p>
       </div>
 
@@ -68,7 +68,7 @@ function CatalogueContent() {
           value={type}
           onChange={e => setType(e.target.value)}
         >
-          <option value="">Tout afficher</option>
+          <option value="">Filtre par type</option>
           <option value="offer">Offres seulement</option>
           <option value="request">Demandes seulement</option>
         </select>

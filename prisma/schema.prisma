@@ -53,18 +53,20 @@ model ItemImage {
 }
 
 model Proposal {
-  id        String   @id @default(cuid())
-  message   String?
-  status    String   @default("pending") // pending | accepted | rejected
-  createdAt DateTime @default(now())
+  id                 String   @id @default(cuid())
+  message            String?
+  status             String   @default("pending") // pending | accepted | rejected | countered
+  counterMessage     String?
+  offeredDescription String?
+  createdAt          DateTime @default(now())
 
-  sender        User   @relation("SentProposals", fields: [senderId], references: [id], onDelete: Cascade)
+  sender        User    @relation("SentProposals", fields: [senderId], references: [id], onDelete: Cascade)
   senderId      String
 
-  offeredItem   Item   @relation("OfferedItem", fields: [offeredItemId], references: [id], onDelete: Cascade)
-  offeredItemId String
+  offeredItem   Item?   @relation("OfferedItem", fields: [offeredItemId], references: [id], onDelete: SetNull)
+  offeredItemId String?
 
-  wantedItem    Item   @relation("WantedItem", fields: [wantedItemId], references: [id], onDelete: Cascade)
+  wantedItem    Item    @relation("WantedItem", fields: [wantedItemId], references: [id], onDelete: Cascade)
   wantedItemId  String
 }
 

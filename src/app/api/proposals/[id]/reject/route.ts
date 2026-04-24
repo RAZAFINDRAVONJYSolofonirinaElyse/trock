@@ -13,13 +13,10 @@ export async function PATCH(_req: NextRequest, { params }: { params: Promise<{ i
   })
 
   if (!proposal) return NextResponse.json({ error: 'Introuvable' }, { status: 404 })
-  if (proposal.wantedItem.userId !== session.user.id) return NextResponse.json({ error: 'Non autorisé' }, { status: 403 })
+  if (proposal.wantedItem.userId !== session.user.id && proposal.senderId !== session.user.id) {
+    return NextResponse.json({ error: 'Non autorisé' }, { status: 403 })
+  }
 
-  const [updated] = await prisma.$transaction([
-    prisma.proposal.update({ where: { id }, data: { status: 'accepted' } }),
-    prisma.item.update({ where: { id: proposal.offeredItemId }, data: { status: 'exchanged' } }),
-    prisma.item.update({ where: { id: proposal.wantedItemId  }, data: { status: 'exchanged' } }),
-  ])
-
+  const updated = await prisma.proposal.update({ where: { id }, data: { status: 'rejected' } })
   return NextResponse.json(updated)
 }

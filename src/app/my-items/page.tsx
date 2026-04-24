@@ -41,12 +41,12 @@ export default function MyItemsPage() {
           <h1 className="text-2xl font-bold text-[#1b2d45]">Mes annonces</h1>
           <p className="text-sm text-gray-400 mt-0.5">{items.length} annonce{items.length !== 1 ? 's' : ''}</p>
         </div>
-        <Link
+        {/* <Link
           href="/items/new"
           className="bg-[#f0a500] hover:bg-[#d4920a] text-white px-4 py-2.5 rounded-md text-sm font-semibold transition-all duration-200 hover:shadow-md hover:shadow-[#f0a500]/30"
         >
           + Publier
-        </Link>
+        </Link> */}
       </div>
 
       {loading ? (
