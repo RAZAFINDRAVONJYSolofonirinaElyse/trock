@@ -1,0 +1,100 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  avatar    String?
+  bio       String?
+  createdAt DateTime @default(now())
+
+  items            Item[]
+  sentProposals    Proposal[] @relation("SentProposals")
+  sentMessages     Message[]
+  conversationsAs1 Conversation[] @relation("UserOne")
+  conversationsAs2 Conversation[] @relation("UserTwo")
+}
+
+model Item {
+  id               String   @id @default(cuid())
+  title            String
+  description      String
+  category         String
+  condition        String   @default("good") // new | good | used | damaged
+  type             String   @default("offer") // offer | request
+  wantedDescription String?
+  wantedCategory   String?
+  status           String   @default("active") // active | exchanged | closed
+  createdAt        DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  images            ItemImage[]
+  receivedProposals Proposal[]  @relation("WantedItem")
+  offeredProposals  Proposal[]  @relation("OfferedItem")
+  conversations     Conversation[]
+}
+
+model ItemImage {
+  id        String  @id @default(cuid())
+  path      String
+  isPrimary Boolean @default(false)
+
+  item   Item   @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  itemId String
+}
+
+model Proposal {
+  id        String   @id @default(cuid())
+  message   String?
+  status    String   @default("pending") // pending | accepted | rejected
+  createdAt DateTime @default(now())
+
+  sender        User   @relation("SentProposals", fields: [senderId], references: [id], onDelete: Cascade)
+  senderId      String
+
+  offeredItem   Item   @relation("OfferedItem", fields: [offeredItemId], references: [id], onDelete: Cascade)
+  offeredItemId String
+
+  wantedItem    Item   @relation("WantedItem", fields: [wantedItemId], references: [id], onDelete: Cascade)
+  wantedItemId  String
+}
+
+model Conversation {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  userOne   User   @relation("UserOne", fields: [userOneId], references: [id], onDelete: Cascade)
+  userOneId String
+
+  userTwo   User   @relation("UserTwo", fields: [userTwoId], references: [id], onDelete: Cascade)
+  userTwoId String
+
+  item   Item?   @relation(fields: [itemId], references: [id], onDelete: SetNull)
+  itemId String?
+
+  messages Message[]
+
+  @@unique([userOneId, userTwoId])
+}
+
+model Message {
+  id        String    @id @default(cuid())
+  body      String
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  conversationId String
+
+  sender   User   @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  senderId String
+}

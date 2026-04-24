@@ -1,65 +1,102 @@
-import Image from "next/image";
+'use client'
 
-export default function Home() {
+import { useState, useEffect } from 'react'
+import ItemCard from '@/components/ItemCard'
+
+const CATEGORIES = ['Tous', 'Musique', 'Sport', 'Électronique', 'Vêtements', 'Maison', 'Photo', 'Livres', 'Autre']
+
+interface Item {
+  id: string
+  title: string
+  description: string
+  category: string
+  condition: string
+  type: string
+  wantedDescription: string | null
+  status: string
+  user: { id: string; name: string; avatar: string | null }
+  images: { id: string; path: string; isPrimary: boolean }[]
+}
+
+export default function CataloguePage() {
+  const [items, setItems]       = useState<Item[]>([])
+  const [loading, setLoading]   = useState(true)
+  const [search, setSearch]     = useState('')
+  const [type, setType]         = useState('')
+  const [category, setCategory] = useState('')
+
+  useEffect(() => {
+    setLoading(true)
+    const params = new URLSearchParams()
+    if (search)   params.set('search', search)
+    if (type)     params.set('type', type)
+    if (category && category !== 'Tous') params.set('category', category)
+
+    fetch(`/api/items?${params}`)
+      .then(r => {
+        if (!r.ok) throw new Error(`API error: ${r.status}`)
+        return r.json()
+      })
+      .then(data => setItems(data))
+      .catch(err => {
+        console.error('Failed to load items:', err)
+        setItems([])
+      })
+      .finally(() => setLoading(false))
+  }, [search, type, category])
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div>
+      {/* Hero */}
+      <div className="text-center py-10 mb-6">
+        <h1 className="text-4xl font-bold text-gray-900 mb-3">Échangez, ne jetez plus</h1>
+        <p className="text-gray-500 text-lg">Proposez ce que vous avez, obtenez ce que vous voulez</p>
+      </div>
+
+      {/* Barre de recherche */}
+      <div className="flex flex-wrap gap-3 mb-6">
+        <input
+          type="text"
+          placeholder="Rechercher un article..."
+          className="border rounded-xl px-4 py-2.5 flex-1 min-w-52 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+          value={search}
+          onChange={e => setSearch(e.target.value)}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+        <select
+          className="border rounded-xl px-3 py-2.5 text-sm"
+          value={type}
+          onChange={e => setType(e.target.value)}
+        >
+          <option value="">Tout afficher</option>
+          <option value="offer">Offres seulement</option>
+          <option value="request">Demandes seulement</option>
+        </select>
+        <select
+          className="border rounded-xl px-3 py-2.5 text-sm"
+          value={category}
+          onChange={e => setCategory(e.target.value)}
+        >
+          {CATEGORIES.map(c => <option key={c}>{c}</option>)}
+        </select>
+      </div>
+
+      {/* Résultats */}
+      {loading ? (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          {[...Array(8)].map((_, i) => (
+            <div key={i} className="border rounded-xl h-64 bg-gray-100 animate-pulse" />
+          ))}
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      ) : items.length === 0 ? (
+        <div className="text-center py-20 text-gray-400">
+          <p className="text-lg mb-2">Aucun article trouvé</p>
+          <p className="text-sm">Modifiez vos filtres ou publiez le premier !</p>
         </div>
-      </main>
+      ) : (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+          {items.map(item => <ItemCard key={item.id} item={item} />)}
+        </div>
+      )}
     </div>
-  );
+  )
 }
