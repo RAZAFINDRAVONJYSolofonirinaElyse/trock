@@ -10,7 +10,7 @@ interface Item {
 }
 
 interface ProposalModalProps {
-  wantedItem: { id: string; title: string; user: { name: string } }
+  wantedItem: { id: string; title: string; type?: string; user: { name: string } }
   onClose: () => void
 }
 
@@ -74,9 +74,12 @@ export default function ProposalModal({ wantedItem, onClose }: ProposalModalProp
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100">
           <div>
-            <h2 className="font-bold text-[#1b2d45]">Proposer un échange</h2>
+            <h2 className="font-bold text-[#1b2d45]">
+              {wantedItem.type === 'demande' ? 'Répondre à cette demande' : 'Proposer un échange'}
+            </h2>
             <p className="text-xs text-gray-400 mt-0.5">
-              contre <span className="text-[#f0a500] font-medium">{wantedItem.title}</span>
+              {wantedItem.type === 'demande' ? 'pour' : 'contre'}{' '}
+              <span className="text-[#f0a500] font-medium">{wantedItem.title}</span>
               <span className="text-gray-200 mx-1">·</span>
               {wantedItem.user.name}
             </p>
@@ -110,7 +113,7 @@ export default function ProposalModal({ wantedItem, onClose }: ProposalModalProp
             {/* Toggle mode */}
             <div>
               <label className="block text-sm font-semibold text-[#1b2d45] mb-2">
-                Ce que vous proposez en échange
+                {wantedItem.type === 'demande' ? 'Ce que vous pouvez offrir' : 'Ce que vous proposez en échange'}
               </label>
               <div className="flex gap-2 bg-gray-100 p-1 rounded-xl mb-4">
                 <button

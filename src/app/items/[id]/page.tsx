@@ -119,15 +119,13 @@ export default function ItemDetailPage() {
           {/* Actions */}
           {!isOwner && session && (
             <div className="flex flex-col gap-2">
-              {item.type === 'offer' && (
-                <button
-                  type="button"
-                  onClick={() => setShowModal(true)}
-                  className="w-full bg-[#f0a500] hover:bg-[#d4920a] text-white py-3 rounded-xl font-semibold text-sm transition-all duration-200 hover:shadow-lg hover:shadow-[#f0a500]/30"
-                >
-                  Proposer un échange
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => setShowModal(true)}
+                className="w-full bg-[#f0a500] hover:bg-[#d4920a] text-white py-3 rounded-xl font-semibold text-sm transition-all duration-200 hover:shadow-lg hover:shadow-[#f0a500]/30"
+              >
+                {item.type === 'demande' ? 'Répondre à cette demande' : 'Proposer un échange'}
+              </button>
               <button
                 type="button"
                 onClick={() => router.push(`/messages?recipient_id=${item.userId}&item_id=${item.id}`)}

@@ -9,13 +9,18 @@ export async function GET() {
   const userId = session.user.id
 
   const count = await prisma.proposal.count({
-    where: {
-      OR: [
-        { wantedItem: { userId }, seenByRecipient: false },
-        { senderId: userId, seenBySender: false },
-      ],
-    },
-  })
-
+  where: {
+    OR: [
+      { 
+        wantedItem: { userId: userId }, 
+        seenByRecipient: false 
+      },
+      { 
+        senderId: userId, 
+        seenBySender: false 
+      },
+    ],
+  },
+})
   return NextResponse.json({ count })
 }
