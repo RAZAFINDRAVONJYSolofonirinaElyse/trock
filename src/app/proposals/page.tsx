@@ -95,7 +95,10 @@ export default function ProposalsPage() {
       .finally(() => setLoading(false))
   }
 
-  useEffect(() => { load() }, [])
+  useEffect(() => {
+    load()
+    fetch('/api/proposals/seen', { method: 'PATCH' })
+  }, [])
 
   const action = async (id: string, act: 'accept' | 'reject') => {
     await fetch(`/api/proposals/${id}/${act}`, { method: 'PATCH' })
@@ -125,6 +128,14 @@ export default function ProposalsPage() {
             <span className={`ml-1.5 text-xs px-1.5 py-0.5 rounded-full ${tab === t ? 'bg-[#f0a500]/10 text-[#f0a500]' : 'bg-gray-200 text-gray-500'}`}>
               {data[t]?.length || 0}
             </span>
+            {(() => {
+              const unseenCount = (data[t] || []).filter((p: any) =>
+                t === 'received' ? !p.seenByRecipient : !p.seenBySender
+              ).length
+              return unseenCount > 0
+                ? <span className="ml-1 text-[10px] font-bold text-white bg-red-500 px-1.5 py-0.5 rounded-full">{unseenCount}</span>
+                : null
+            })()}
           </button>
         ))}
       </div>
@@ -141,9 +152,14 @@ export default function ProposalsPage() {
       ) : (
         <div className="space-y-3">
           {proposals.map((p: any) => {
-            const badge = STATUS[p.status] || STATUS.pending
+            const badge   = STATUS[p.status] || STATUS.pending
+            const unseen  = tab === 'received' ? !p.seenByRecipient : !p.seenBySender
             return (
-              <div key={p.id} className="bg-white border border-gray-100 rounded-2xl p-5 hover:shadow-md hover:shadow-gray-100 transition-all duration-200">
+              <div key={p.id} className={`rounded-2xl p-5 hover:shadow-md transition-all duration-200 border ${
+                unseen
+                  ? 'bg-[#fff8ec] border-[#f0a500]/30 hover:shadow-[#f0a500]/10'
+                  : 'bg-white border-gray-100 hover:shadow-gray-100'
+              }`}>
                 <div className="flex items-start gap-4">
 
                   {/* Images */}
@@ -162,10 +178,16 @@ export default function ProposalsPage() {
 
                   {/* Infos */}
                   <div className="flex-1 min-w-0">
-                    <p className="text-xs text-gray-400 mb-1.5">
+                    <p className="text-xs text-gray-400 mb-1.5 flex items-center gap-2">
                       {tab === 'received'
                         ? `Proposition de ${p.sender?.name}`
                         : `Votre proposition à ${p.wantedItem?.user?.name}`}
+                      {unseen && (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#f0a500] bg-[#f0a500]/10 px-2 py-0.5 rounded-full">
+                          <span className="w-1.5 h-1.5 bg-[#f0a500] rounded-full animate-pulse" />
+                          Nouveau
+                        </span>
+                      )}
                     </p>
                     <p className="text-sm font-semibold text-[#1b2d45]">
                       {p.offeredItem

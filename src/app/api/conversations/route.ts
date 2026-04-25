@@ -15,15 +15,20 @@ export async function GET() {
       userTwo:  { select: { id: true, name: true, avatar: true } },
       item:     { select: { id: true, title: true } },
       messages: { orderBy: { createdAt: 'desc' }, take: 1 },
+      _count: {
+        select: {
+          messages: { where: { senderId: { not: userId }, readAt: null } },
+        },
+      },
     },
     orderBy: { createdAt: 'desc' },
   })
 
-  // Ajoute le champ otherUser pour faciliter l'affichage côté client
   const enriched = conversations.map(conv => ({
     ...conv,
-    otherUser: conv.userOneId === userId ? conv.userTwo : conv.userOne,
+    otherUser:   conv.userOneId === userId ? conv.userTwo : conv.userOne,
     lastMessage: conv.messages[0] || null,
+    unreadCount: conv._count.messages,
   }))
 
   return NextResponse.json(enriched)

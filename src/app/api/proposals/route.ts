@@ -34,16 +34,21 @@ export async function GET() {
 
 // POST — faire une proposition
 export async function POST(req: NextRequest) {
-  const session = await auth()
-  if (!session?.user?.id) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
+  try {
+    const session = await auth()
+    if (!session?.user?.id) return NextResponse.json({ error: 'Non authentifié' }, { status: 401 })
 
-  const { offeredItemId, offeredDescription, wantedItemId, message } = await req.json()
+    const { offeredItemId, offeredDescription, wantedItemId, message } = await req.json()
 
-  if (!offeredItemId && !offeredDescription) {
-    return NextResponse.json({ error: 'Précisez un article ou une description' }, { status: 400 })
-  }
+    if (!wantedItemId || typeof wantedItemId !== 'string') {
+      return NextResponse.json({ error: "L'identifiant de l'article demandé est requis" }, { status: 400 })
+    }
 
-  const wantedItem = await prisma.item.findUnique({ where: { id: wantedItemId } })
+    if (!offeredItemId && !offeredDescription) {
+      return NextResponse.json({ error: 'Précisez un article ou une description' }, { status: 400 })
+    }
+
+    const wantedItem = await prisma.item.findUnique({ where: { id: wantedItemId } })
   if (!wantedItem) return NextResponse.json({ error: 'Article introuvable' }, { status: 404 })
   if (wantedItem.userId === session.user.id) return NextResponse.json({ error: 'Vous ne pouvez pas proposer sur votre propre annonce' }, { status: 422 })
 
@@ -54,15 +59,25 @@ export async function POST(req: NextRequest) {
   }
 
   const proposal = await prisma.proposal.create({
-    data: {
-      senderId: session.user.id,
-      wantedItemId,
-      message,
-      offeredItemId:      offeredItemId   || null,
-      offeredDescription: offeredDescription || null,
-    },
-    include: { offeredItem: { include: { images: true } }, wantedItem: true, sender: true },
-  })
-
+  data: {
+    sender: { connect: { id: session.user.id } },
+    wantedItem: { connect: { id: wantedItemId } },
+    message: message || null,
+    offeredDescription: offeredDescription || null,
+    // On ne connecte l'item que si offeredItemId est fourni
+    ...(offeredItemId && {
+      offeredItem: { connect: { id: offeredItemId } }
+    }),
+  },
+  include: { 
+    offeredItem: { include: { images: true } }, 
+    wantedItem: true, 
+    sender: true 
+  },
+})
   return NextResponse.json(proposal, { status: 201 })
+}catch (error) {
+    console.error('Error creating proposal:', error)
+    return NextResponse.json({ error: 'Une erreur est survenue lors de la création de la proposition' }, { status: 500 })
+  }
 }

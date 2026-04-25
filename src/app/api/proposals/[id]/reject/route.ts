@@ -17,6 +17,6 @@ export async function PATCH(_req: NextRequest, { params }: { params: Promise<{ i
     return NextResponse.json({ error: 'Non autorisé' }, { status: 403 })
   }
 
-  const updated = await prisma.proposal.update({ where: { id }, data: { status: 'rejected' } })
+  const updated = await prisma.proposal.update({ where: { id }, data: { status: 'rejected', seenByRecipient: true, seenBySender: false } })
   return NextResponse.json(updated)
 }

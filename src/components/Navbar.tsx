@@ -11,8 +11,9 @@ export default function Navbar() {
   const { data: session }             = useSession()
   const pathname                      = usePathname()
   const router                        = useRouter()
-  const [menuOpen, setMenuOpen]       = useState(false)
-  const [unreadCount, setUnreadCount] = useState(0)
+  const [menuOpen, setMenuOpen]             = useState(false)
+  const [unreadCount, setUnreadCount]       = useState(0)
+  const [proposalCount, setProposalCount]   = useState(0)
 
   useEffect(() => {
     if (!session?.user) return
@@ -21,6 +22,10 @@ export default function Navbar() {
         .then(r => { if (!r.ok) throw new Error(); return r.json() })
         .then(data => setUnreadCount(data.count || 0))
         .catch(() => setUnreadCount(0))
+      fetch('/api/proposals/unread')
+        .then(r => { if (!r.ok) throw new Error(); return r.json() })
+        .then(data => setProposalCount(data.count || 0))
+        .catch(() => setProposalCount(0))
     }
     load()
     const interval = setInterval(load, 15000)
@@ -53,7 +58,14 @@ export default function Navbar() {
           {session && (
             <>
               <Link href="/my-items"  className={isActive('/my-items')}>Mes annonces</Link>
-              <Link href="/proposals" className={isActive('/proposals')}>Échanges</Link>
+              <Link href="/proposals" className={`relative ${isActive('/proposals')}`}>
+                Échanges
+                {proposalCount > 0 && (
+                  <span className="absolute -top-2 -right-4 bg-red-500 text-white text-[10px] rounded-full w-4 h-4 flex items-center justify-center font-bold leading-none">
+                    {proposalCount > 9 ? '9+' : proposalCount}
+                  </span>
+                )}
+              </Link>
               <Link href="/messages"  className={`relative ${isActive('/messages')}`}>
                 Messages
                 {unreadCount > 0 && (
@@ -137,7 +149,10 @@ export default function Navbar() {
             <>
               <Link href="/items/new"  onClick={() => setMenuOpen(false)} className="block px-3 py-2.5 text-sm font-semibold text-[#f0a500]">+ Publier</Link>
               <Link href="/my-items"   onClick={() => setMenuOpen(false)} className="block px-3 py-2.5 text-sm text-gray-700 rounded-xl hover:bg-gray-50">Mes annonces</Link>
-              <Link href="/proposals"  onClick={() => setMenuOpen(false)} className="block px-3 py-2.5 text-sm text-gray-700 rounded-xl hover:bg-gray-50">Échanges</Link>
+              <Link href="/proposals" onClick={() => setMenuOpen(false)} className="flex items-center justify-between px-3 py-2.5 text-sm text-gray-700 rounded-xl hover:bg-gray-50">
+                Échanges
+                {proposalCount > 0 && <span className="bg-red-500 text-white text-xs px-2 py-0.5 rounded-full font-medium">{proposalCount}</span>}
+              </Link>
               <Link href="/messages"   onClick={() => setMenuOpen(false)} className="flex items-center justify-between px-3 py-2.5 text-sm text-gray-700 rounded-xl hover:bg-gray-50">
                 Messages
                 {unreadCount > 0 && <span className="bg-[#f0a500] text-white text-xs px-2 py-0.5 rounded-full font-medium">{unreadCount}</span>}

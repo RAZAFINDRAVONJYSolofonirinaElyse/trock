@@ -21,7 +21,7 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
     const updated = await prisma.proposal.update({
       where: { id },
-      data: { status: 'countered', counterMessage },
+      data: { status: 'countered', counterMessage, seenByRecipient: true, seenBySender: false },
     })
 
     return NextResponse.json(updated)

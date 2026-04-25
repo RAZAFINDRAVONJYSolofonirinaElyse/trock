@@ -18,11 +18,21 @@ export async function PATCH(_req: NextRequest, { params }: { params: Promise<{ i
   }
 
   await prisma.$transaction(async tx => {
-    await tx.proposal.update({ where: { id }, data: { status: 'accepted' } })
+    await tx.proposal.update({ where: { id }, data: { status: 'accepted', seenByRecipient: true, seenBySender: false } })
     await tx.item.update({ where: { id: proposal.wantedItemId }, data: { status: 'exchanged' } })
     if (proposal.offeredItemId) {
       await tx.item.update({ where: { id: proposal.offeredItemId }, data: { status: 'exchanged' } })
     }
+    // Rejeter toutes les autres proposals en attente sur le même article
+    // sans toucher au statut de leurs articles proposés
+    await tx.proposal.updateMany({
+      where: {
+        id:          { not: id },
+        wantedItemId: proposal.wantedItemId,
+        status:      'pending',
+      },
+      data: { status: 'rejected' },
+    })
   })
 
   const updated = await prisma.proposal.findUnique({ where: { id } })
